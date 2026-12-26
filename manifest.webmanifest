@@ -1,0 +1,21 @@
+{
+  "name": "RJ OCR — राजस्थानी OCR, शब्दकोश और स्पेलिंग लैब",
+  "short_name": "RJ OCR",
+  "description": "फ़ोटो से देवनागरी टेक्स्ट, राजस्थानी शब्दकोश और पाँच एडिट-डिस्टेंस एल्गोरिदम। Runs fully in the browser.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf6f1",
+  "theme_color": "#b3442a",
+  "lang": "hi",
+  "dir": "ltr",
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23b3442a'/%3E%3Ctext x='256' y='330' font-size='260' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3ERJ%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

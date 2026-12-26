@@ -1,76 +1,589 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="hi" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rajasthani OCR Tool</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.1.0/index.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="राजस्थानी / मारवाड़ी OCR — फ़ोटो से देवनागरी टेक्स्ट, मारवाड़ी शब्दकोश और पाँच एडिट-डिस्टेंस एल्गोरिदम। Rajasthani (Marwari) OCR, dictionary and spelling lab, all in the browser.">
+<meta name="theme-color" content="#b3442a">
+<title>RJ OCR — राजस्थानी / मारवाड़ी OCR, शब्दकोश और स्पेलिंग लैब</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪔</text></svg>">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-mode="simple">
 
-    <div class="container">
-        <h1>Rajasthani OCR Processor</h1>
-        <p class="subtitle">Khamma Ghani! Upload your Rajasthani text (5 fonts, 11pt) to convert it to editable Devanagari.</p>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M12 3c2.2 3 4 4.2 4 7a4 4 0 0 1-8 0c0-2.8 1.8-4 4-7z"/><path d="M9.5 20.5h5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="6" y="4.5" width="12" height="16.5" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+  <symbol id="i-broom" viewBox="0 0 24 24"><path d="M15 4l5 5"/><path d="M14.2 8.8l-7 7 3 3 7-7z"/><path d="M7 16l-3 4 4-3"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 10v4h3l4 3.2V6.8L7 10z"/><path d="M15 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.6a8 8 0 0 1 0 10.8"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5L16.5 11"/><path d="M4 19.5h16"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><rect x="6.5" y="3.5" width="11" height="5"/><rect x="4" y="8.5" width="16" height="7.5" rx="1.5"/><rect x="7" y="14" width="10" height="6.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13.5V20h14v-6.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5A2.5 2.5 0 0 1 7 2.5h12v16H7A2.5 2.5 0 0 0 4.5 21z"/><path d="M4.5 18.5V5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 3h4"/><path d="M11 3v6l-5 9a2 2 0 0 0 1.7 3h8.6A2 2 0 0 0 18 18l-5-9V3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9.5 7V5h5v2"/><path d="M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10h-2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M4 18l5.5-5.5L14 17l3-3 3.5 3.5"/></symbol>
+</svg>
 
-        <div class="upload-section">
-            <input type="file" id="imageInput" accept="image/*">
-            <button id="startBtn" class="palace-btn">Recognize Text</button>
-        </div>
+<a class="skip" href="#main">सीधे सामग्री पर जाएँ <span class="en">Skip to content</span></a>
 
-        <div id="status">Status: Ready</div>
+<header class="topbar">
+  <div class="brand">
+    <span class="lamp" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-lamp"></use></svg></span>
+    <span>RJ OCR <small>राजस्थानी OCR</small></span>
+  </div>
 
-        <div class="main-layout">
-            <div class="stats-box">
-                <h3>Statistics</h3>
-                <p>Words: <span id="wordCount">0</span></p>
-                <p>Sentences: <span id="sentenceCount">0</span></p>
-                <p>Characters: <span id="charCount">0</span></p>
-                <p>Avg Word Length: <span id="avgWord">0</span></p>
-                <hr style="border: 0.5px solid #d47a63; margin: 15px 0;">
-                <button id="clearBtn" class="palace-btn" style="width: 100%; background-color: #4a2c2a;">Clear All</button>
-            </div>
+  <nav class="nav" aria-label="भाग">
+    <button data-goto="#step1" data-i18n="nav.photo">1 · फ़ोटो</button>
+    <button data-goto="#step2" data-i18n="nav.read">2 · पढ़ो</button>
+    <button data-goto="#step3" data-i18n="nav.fix">3 · सुधारो</button>
+    <button data-goto="#dictionary" data-i18n="nav.dict">शब्दकोश</button>
+    <button data-goto="#layout" class="pro-only" data-i18n="nav.layout">लेआउट</button>
+    <button data-goto="#lab" class="pro-only" data-i18n="nav.lab">लैब</button>
+    <button data-goto="#history" class="pro-only" data-i18n="nav.history">इतिहास</button>
+    <button data-goto="#settings" class="pro-only" data-i18n="nav.settings">सेटिंग</button>
+    <button data-goto="#help" data-i18n="nav.help">मदद</button>
+  </nav>
 
-            <div class="preview-box">
-                <h3>Source Image</h3>
-                <div id="imagePreviewContainer">
-                    <img id="imagePreview" src="" alt="Image Preview" style="display: none;">
-                    <p id="previewPlaceholder">No image selected</p>
-                </div>
-            </div>
+  <div class="topbar-actions">
+    <button id="installBtn" class="icon-btn" hidden title="ऐप की तरह इंस्टॉल करें"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg><span class="sr-only">Install app</span></button>
+    <button id="themeToggle" class="icon-btn" title="रंग बदलें (रोशनी / अंधेरा)"><svg class="ico" aria-hidden="true"><use href="#i-moon"></use></svg><span class="sr-only">Theme</span></button>
+    <label class="sr-only" for="langTop">भाषा / Language</label>
+    <select id="langTop" class="icon-btn lang-top" title="भाषा / Language">
+      <option value="hi">हिं</option>
+      <option value="mw">मा</option>
+      <option value="en">EN</option>
+    </select>
+    <button id="modeToggle" class="icon-btn" title="आसान / पूरा मोड"><svg class="ico" aria-hidden="true"><use href="#i-grid"></use></svg> <span id="modeLabel">आसान</span></button>
+  </div>
+</header>
 
-            <div class="text-box">
-                <h3>Converted Text</h3>
-                <textarea id="outputArea" placeholder="Recognized text will appear here..."></textarea>
-                <div class="action-bar">
-                    <button id="spellCheckBtn" class="palace-btn">Check Spelling</button>
-                    <button id="downloadBtn" class="palace-btn">Download .docx</button>
-                </div>
-            </div>
-        </div>
+<main id="main" class="wrap">
 
-        <div id="spellResults" style="margin-top: 40px; display: none;">
-            <h3 style="color: #8e4432; border-bottom: 2px solid #d47a63; padding-bottom: 10px;">
-                Spell Check Results (Edit Distance)
-            </h3>
-            <table id="resultTable">
-                <thead>
-                    <tr>
-                        <th>Word</th>
-                        <th>Hamming</th>
-                        <th>LCS</th>
-                        <th>Levenshtein</th>
-                        <th>Jaro</th>
-                        <th>Benchmark</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody"></tbody>
-            </table>
-        </div>
+  <section class="hero">
+    <h1 data-i18n="hero.title">मारवाड़ी OCR</h1>
+    <p>
+      <span data-i18n="hero.sub">मारवाड़ी की फ़ोटो डालो, देवनागरी टेक्स्ट निकालो, ग़लत शब्द सुधारो। सब कुछ आपके ब्राउज़र में चलता है।</span>
+    </p>
+    <div class="steps">
+      <span class="pill"><b>1</b> <span data-i18n="hero.step1">फ़ोटो चुनो</span></span>
+      <span class="pill"><b>2</b> <span data-i18n="hero.step2">पढ़ो</span></span>
+      <span class="pill"><b>3</b> <span data-i18n="hero.step3">सुधारो और सेव करो</span></span>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:1rem">
+      <button id="heroStart" class="btn btn-primary btn-lg"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg> <span data-i18n="hero.start">शुरू करो</span></button>
+    </div>
+  </section>
+
+  <!-- ================= STEP 1 ================= -->
+  <section id="step1" class="card" aria-labelledby="h-step1">
+    <header>
+      <span class="num" aria-hidden="true">1</span>
+      <div>
+        <h2 id="h-step1" data-i18n="step1.title">फ़ोटो चुनो</h2>
+        <p class="hint" style="margin:0" data-i18n="step1.hint">साफ़ रोशनी में खींची फ़ोटो सबसे अच्छी पढ़ी जाती है।</p>
+      </div>
+    </header>
+
+    <div id="dropZone" class="drop" tabindex="0" role="button" aria-label="फ़ोटो यहाँ छोड़ें या चुनें">
+      <div class="big" aria-hidden="true"><svg class="ico ico-big" aria-hidden="true"><use href="#i-image"></use></svg></div>
+      <p><b data-i18n="step1.drop">फ़ोटो यहाँ खींच कर छोड़ो, या नीचे से चुनो</b></p>
+      <div class="btn-row" style="justify-content:center">
+        <button id="pickBtn" class="btn btn-primary"><svg class="ico" aria-hidden="true"><use href="#i-folder"></use></svg> <span data-i18n="step1.pick">फ़ोटो चुनो</span></button>
+        <button id="cameraBtn" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg> <span data-i18n="step1.camera">कैमरा</span></button>
+        <button id="pasteBtn" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"></use></svg> <span data-i18n="step1.paste">चिपकाओ</span></button>
+      </div>
+      <input id="fileInput" type="file" accept="image/*" multiple class="sr-only">
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only">
     </div>
 
-    <script src="script.js"></script>
+    <div id="thumbs" class="thumbs" aria-live="polite"></div>
+    <div class="btn-row" style="margin-top:.8rem">
+      <button id="downloadInput" class="btn btn-sm" disabled><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> <span data-i18n="io.original">मूल फ़ाइल</span></button>
+      <button id="previewInput" class="btn btn-sm" disabled><svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg> <span data-i18n="io.previewIn">पहले देखो</span></button>
+      <button id="clearImagesBtn" class="btn btn-sm btn-ghost"><svg class="ico" aria-hidden="true"><use href="#i-trash"></use></svg> <span data-i18n="step1.clear">सब हटाओ</span></button>
+      <span id="imgSummary" class="hint" style="margin:0"></span>
+    </div>
+
+    <div class="pro-only" style="margin-top:1.2rem">
+      <details class="help">
+        <summary>तस्वीर सुधार (OCR से पहले) <span class="en">Image clean-up before OCR</span></summary>
+        <div>
+          <p>अंधेरी या टेढ़ी फ़ोटो के लिए। बदलाव तुरंत नीचे दिखते हैं। <span class="en">Tune these when the photo is dark, tilted or washed out.</span></p>
+          <div class="grid-2">
+            <div class="field">
+              <label for="scaleRange">बड़ा करो <span class="en">Upscale</span> <output id="scaleOut">2×</output></label>
+              <input id="scaleRange" type="range" min="1" max="3" step="0.5" value="2">
+            </div>
+            <div class="field">
+              <label for="rotateSel">घुमाओ <span class="en">Rotate</span></label>
+              <select id="rotateSel">
+                <option value="0">0°</option>
+                <option value="90">90°</option>
+                <option value="180">180°</option>
+                <option value="270">270°</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="contrastRange">कंट्रास्ट <span class="en">Contrast</span> <output id="contrastOut">1.3</output></label>
+              <input id="contrastRange" type="range" min="1" max="2.5" step="0.1" value="1.3">
+            </div>
+            <div class="field">
+              <label for="thresholdRange">सफ़ेद-काला सीमा <span class="en">Binarise (0 = off)</span> <output id="thresholdOut">0</output></label>
+              <input id="thresholdRange" type="range" min="0" max="255" step="5" value="0">
+            </div>
+          </div>
+          <div class="btn-row">
+            <label class="pill"><input id="grayChk" type="checkbox" checked> ग्रे-स्केल <span class="en">Greyscale</span></label>
+            <label class="pill"><input id="invertChk" type="checkbox"> उलटो <span class="en">Invert</span></label>
+            <button id="resetPreBtn" class="btn btn-sm">↺ रीसेट</button>
+          </div>
+          <p style="margin-top:.8rem"><b>OCR क्या देखेगा:</b> <span class="en">what the OCR will see</span></p>
+          <canvas id="preCanvas" style="max-width:100%;border:1px solid var(--line);border-radius:10px"></canvas>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= STEP 2 ================= -->
+  <section id="step2" class="card" aria-labelledby="h-step2">
+    <header>
+      <span class="num" aria-hidden="true">2</span>
+      <div>
+        <h2 id="h-step2" data-i18n="step2.title">पढ़ो</h2>
+        <p class="hint" style="margin:0" data-i18n="step2.hint">मारवाड़ी देवनागरी में लिखी जाती है, इसलिए देवनागरी मॉडल पढ़ता है।</p>
+      </div>
+    </header>
+
+    <div class="btn-row">
+      <button id="recognizeBtn" class="btn btn-primary btn-lg" disabled><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg> <span data-i18n="step2.run">पढ़ो</span></button>
+      <button id="cancelBtn" class="btn btn-lg" hidden><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg> <span data-i18n="step2.stop">रोको</span></button>
+    </div>
+
+    <div class="progress" role="progressbar" aria-labelledby="h-step2" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <i id="progressBar"></i>
+    </div>
+    <p id="statusText" class="status" role="status" aria-live="polite">तैयार है। <span class="en">Ready.</span></p>
+
+    <div class="pro-only" style="margin-top:.8rem">
+      <div class="grid-3">
+        <div class="field" style="margin:0">
+          <label>भाषा <span class="en">Languages</span></label>
+          <label class="pill"><input id="langHin" type="checkbox" checked> हिंदी/राजस्थानी</label>
+          <label class="pill"><input id="langEng" type="checkbox"> English</label>
+        </div>
+        <div class="field" style="margin:0">
+          <label for="psmSelect">पेज का ढाँचा <span class="en">Page layout</span></label>
+          <select id="psmSelect">
+            <option value="3">अपने आप <span class="en">Automatic</span></option>
+            <option value="6">एक अखंड ब्लॉक <span class="en">Single block</span></option>
+            <option value="4">कॉलम <span class="en">Columns</span></option>
+            <option value="7">एक लाइन <span class="en">Single line</span></option>
+            <option value="11">बिखरा टेक्स्ट <span class="en">Sparse text</span></option>
+          </select>
+        </div>
+        <div class="field" style="margin:0">
+          <label for="maxDistRange">सुझाव सीमा <span class="en">Suggestion range</span> <output id="maxDistOut">2</output></label>
+          <input id="maxDistRange" type="range" min="1" max="4" step="1" value="2">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STEP 3 ================= -->
+  <section id="step3" class="card" aria-labelledby="h-step3">
+    <header>
+      <span class="num" aria-hidden="true">3</span>
+      <div>
+        <h2 id="h-step3" data-i18n="step3.title">सुधारो और सेव करो</h2>
+        <p class="hint" style="margin:0" data-i18n="step3.hint">टेक्स्ट यहाँ सीधे बदल सकते हैं।</p>
+      </div>
+    </header>
+
+    <div class="editor-layout">
+      <div>
+        <label for="outputArea" class="sr-only">पहचाना गया टेक्स्ट</label>
+        <textarea id="outputArea" spellcheck="false" placeholder="पहचाना गया टेक्स्ट यहाँ आएगा… / recognised text appears here"></textarea>
+
+        <div class="btn-row" style="margin-top:.7rem">
+          <button id="spellBtn" class="btn btn-primary"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg> <span data-i18n="step3.check">शब्द जाँचो</span></button>
+          <button id="fixAllBtn" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> <span data-i18n="step3.fixall">सब सुधारो</span></button>
+          <button id="tidyBtn" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-broom"></use></svg> <span data-i18n="step3.tidy">सफ़ाई</span></button>
+          <button id="speakBtn" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-speaker"></use></svg> <span data-i18n="step3.speak">सुनो</span></button>
+          <button id="stopSpeakBtn" class="btn btn-sm" hidden><svg class="ico" aria-hidden="true"><use href="#i-stop"></use></svg><span class="sr-only">Stop reading</span></button>
+          <button id="copyBtn" class="btn btn-sm"><svg class="ico" aria-hidden="true"><use href="#i-copy"></use></svg> <span data-i18n="step3.copy">कॉपी</span></button>
+          <button id="clearTextBtn" class="btn btn-sm btn-danger"><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg> <span data-i18n="step3.clear">खाली करो</span></button>
+        </div>
+
+        <div class="btn-row" style="margin-top:.7rem">
+          <button id="exportTxt" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> .txt</button>
+          <button id="exportDocx" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> .docx <span class="en">Word</span></button>
+          <button id="printBtn" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-printer"></use></svg> PDF / प्रिंट</button>
+          <button id="downloadJson" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> .json</button>
+          <button id="previewOut" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg> <span data-i18n="io.previewOut">देखो</span></button>
+          <button id="shareBtn" class="btn" hidden><svg class="ico" aria-hidden="true"><use href="#i-share"></use></svg> शेयर</button>
+        </div>
+      </div>
+
+      <aside>
+        <h3 data-i18n="step3.stats">आँकड़े</h3>
+        <div class="stats">
+          <div class="stat"><span class="k" data-i18n="stat.words">शब्द</span><span class="v" id="statWords">0</span></div>
+          <div class="stat"><span class="k" data-i18n="stat.sentences">वाक्य</span><span class="v" id="statSentences">0</span></div>
+          <div class="stat"><span class="k" data-i18n="stat.chars">अक्षर</span><span class="v" id="statChars">0</span></div>
+          <div class="stat"><span class="k" data-i18n="stat.avg">औसत लंबाई</span><span class="v" id="statAvg">0</span></div>
+          <div class="stat"><span class="k" data-i18n="stat.unique">अलग शब्द</span><span class="v" id="statUnique">0</span></div>
+          <div class="stat"><span class="k" data-i18n="stat.lines">पंक्तियाँ</span><span class="v" id="statLines">0</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="unsurePanel" hidden style="margin-top:1rem">
+      <h3 data-i18n="step3.unsure">जिन शब्दों पर भरोसा कम है</h3>
+      <p class="hint">किसी शब्द पर टैप करो — टेक्स्ट में वह जगह चुन ली जाएगी। <span class="en">Tap a word to jump to it.</span></p>
+      <div id="unsureList" class="chips"></div>
+    </div>
+
+    <div id="spellWrap" hidden style="margin-top:1.2rem">
+      <div class="btn-row" style="justify-content:space-between;margin-bottom:.6rem">
+        <h3 style="margin:0" data-i18n="step3.results">शब्द जाँच परिणाम</h3>
+        <div class="btn-row">
+          <label class="pill"><input id="onlyProblems" type="checkbox"> सिर्फ़ ग़लत <span class="en">Problems only</span></label>
+          <select id="sortBy" aria-label="क्रम">
+            <option value="order">क्रम में <span class="en">In order</span></option>
+            <option value="lev">Levenshtein ↓</option>
+            <option value="jaro">Jaro ↓</option>
+            <option value="word">शब्द A–Z</option>
+          </select>
+          <button id="csvBtn" class="btn btn-sm"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> CSV</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <caption class="sr-only">प्रत्येक शब्द के लिए हेमिंग, LCS, लेवेनश्टाइन और जारो दूरी</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="step3.word">शब्द</th>
+              <th scope="col">Hamming</th>
+              <th scope="col">LCS</th>
+              <th scope="col">Levenshtein</th>
+              <th scope="col">Jaro-W.</th>
+              <th scope="col" data-i18n="step3.suggestion">सुझाव</th>
+              <th scope="col" data-i18n="step3.status">हालत</th>
+              <th scope="col"><span class="sr-only">क्रिया</span></th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:.6rem">
+        हर खाने में दूरी के साथ वह शब्द भी है जो उस एल्गोरिदम को सबसे नज़दीक लगा।
+        <span class="en">Each cell shows that algorithm's own best distance and the word it picked. 0 = exact match.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= DICTIONARY ================= -->
+  <section id="dictionary" class="card" aria-labelledby="h-dict">
+    <header>
+      <span class="num" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg></span>
+      <div>
+        <h2 id="h-dict" data-i18n="dict.title">मारवाड़ी शब्दकोश</h2>
+        <p class="hint" style="margin:0"><span id="dictCount">0</span> <span data-i18n="dict.hint">मारवाड़ी शब्द, हिंदी और अंग्रेज़ी अर्थ के साथ। अपने शब्द भी जोड़ सकते हैं।</span></p>
+      </div>
+    </header>
+
+    <div class="dict-tools">
+      <div class="field" style="margin:0">
+        <label for="dictSearch" class="sr-only">शब्द खोजो</label>
+        <input id="dictSearch" type="search" placeholder="शब्द या अर्थ खोजो… / search word or meaning">
+      </div>
+      <div class="field" style="margin:0">
+        <label for="dictCat" class="sr-only">श्रेणी</label>
+        <select id="dictCat"></select>
+      </div>
+    </div>
+
+    <p id="lexStats" class="hint" style="margin:-.2rem 0 .8rem"></p>
+    <div id="dictLetters" class="letters" aria-label="अक्षर से छाँटो"></div>
+    <div id="dictList" class="dict-list" aria-live="polite"></div>
+    <div class="btn-row" style="margin-top:.8rem">
+      <button id="dictMore" class="btn" hidden>और दिखाओ <span class="en">Show more</span></button>
+      <button id="dictExport" class="btn btn-sm"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> <span data-i18n="dict.export">शब्दकोश JSON</span></button>
+      <label class="btn btn-sm" for="dictImportFile">⬆️ आयात <span class="en">Import</span></label>
+      <input id="dictImportFile" type="file" accept="application/json,.json" class="sr-only">
+    </div>
+
+    <details class="help" id="hiToMr" style="margin-top:1rem">
+      <summary data-i18n="dict.hindiToMarwari">हिंदी → मारवाड़ी शब्द</summary>
+      <div>
+        <p>हिंदी शब्द या वाक्य लिखो, शब्दकोश से मारवाड़ी रूप देखो। यह सुझाव है, पक्का अनुवाद नहीं — मारवाड़ी हर गाँव में थोड़ी अलग है। <span class="en">Suggestions from the dictionary, not a translation engine.</span></p>
+        <label for="hiIn" class="sr-only">हिंदी टेक्स्ट</label>
+        <textarea id="hiIn" style="min-height:80px">मेरा घर यहाँ है। पानी कहाँ है? बहुत अच्छा।</textarea>
+        <div class="btn-row" style="margin-top:.5rem">
+          <button id="hiGo" class="btn btn-sm btn-primary">मारवाड़ी दिखाओ <span class="en">Show</span></button>
+          <button id="hiCopy" class="btn btn-sm">कॉपी</button>
+        </div>
+        <div id="hiOut" style="margin-top:.7rem" aria-live="polite"></div>
+      </div>
+    </details>
+
+    <details class="help" style="margin-top:1rem">
+      <summary data-i18n="dict.add">नया शब्द जोड़ो</summary>
+      <div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="addWord">शब्द <span class="en">Word</span></label>
+            <input id="addWord" type="text" placeholder="जैसे: बासरो" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="addMeaning">अर्थ <span class="en">Meaning</span></label>
+            <input id="addMeaning" type="text" placeholder="जैसे: घर" autocomplete="off">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="addWordBtn" class="btn btn-primary btn-sm">जोड़ो <span class="en">Add</span></button>
+          <button id="clearMyWords" class="btn btn-sm btn-danger">मेरे शब्द हटाओ</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+
+  <!-- ================= LAYOUT REPRINT ================= -->
+  <section id="layout" class="card pro-only" aria-labelledby="h-layout">
+    <header>
+      <span class="num" aria-hidden="true">A4</span>
+      <div>
+        <h2 id="h-layout" data-i18n="layout.title">पन्ना जैसा था वैसा ही छापो</h2>
+        <p class="hint" style="margin:0" data-i18n="layout.hint">स्कैन किया पन्ना नीचे रहता है, सुधारा हुआ टेक्स्ट उसी जगह, उसी फ़ॉन्ट और नाप में बैठता है, फिर PDF बनता है।</p>
+      </div>
+    </header>
+
+    <div class="btn-row">
+      <button id="layoutBuild" class="btn btn-primary"><span data-i18n="layout.build">लेआउट बनाओ</span></button>
+      <button id="layoutPdf" class="btn" disabled><span data-i18n="layout.pdf">PDF बनाओ</span></button>
+      <button id="layoutCompare" class="btn" disabled><span data-i18n="layout.compare">मूल से तुलना</span></button>
+      <button id="layoutReset" class="btn btn-sm" data-i18n="layout.reset">↺ रीसेट</button>
+    </div>
+    <p id="layoutStatus" class="status">पहले फ़ोटो चुनो और "पढ़ो" दबाओ, फिर यहाँ लेआउट बनाओ। <span class="en">Choose a photo, run OCR, then build the layout.</span></p>
+
+    <div id="layoutWrap" style="overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:.8rem;display:none">
+      <div id="layoutFit"><div id="layoutStage" style="position:absolute;left:0;top:0;transform-origin:top left"></div></div>
+    </div>
+    <p class="hint" style="margin-top:.6rem">हर शब्द अपनी जगह पर संपादित करने योग्य है — उस पर क्लिक करो और टाइप करो। <span class="en">Every word is editable in place: click it and type.</span></p>
+  </section>
+
+  <!-- ================= LAB ================= -->
+  <section id="lab" class="card pro-only" aria-labelledby="h-lab">
+    <header>
+      <span class="num" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-flask"></use></svg></span>
+      <div>
+        <h2 id="h-lab" data-i18n="lab.title">फ़ॉन्ट लैब</h2>
+        <p class="hint" style="margin:0" data-i18n="lab.hint">एक ही वाक्य को कई फ़ॉन्ट में 11 pt पर लिख कर OCR से पढ़वाओ और हर फ़ॉन्ट की सटीकता नापो।</p>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="labText">वाक्य <span class="en">Test sentence</span></label>
+        <textarea id="labText" style="min-height:90px">खम्मा घणी! राजस्थान री धरती सोनारी है। अस्पताल कठै है?</textarea>
+      </div>
+      <div>
+        <div class="field">
+          <label for="labFonts">फ़ॉन्ट (कॉमा से अलग) <span class="en">Fonts, comma separated</span></label>
+          <input id="labFonts" type="text" value="Noto Sans Devanagari, Nirmala UI, Mangal, Kokila, Aparajita, Utsaah, Noto Serif Devanagari">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="labSize">आकार <span class="en">Size (pt)</span></label>
+            <input id="labSize" type="number" min="6" max="48" step="1" value="11">
+          </div>
+          <div class="field">
+            <label for="labScale">स्कैन गुणा <span class="en">Scan scale</span></label>
+            <input id="labScale" type="number" min="1" max="5" step="0.5" value="3">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="labPreviewBtn" class="btn"><svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg> <span data-i18n="lab.render">नमूने बनाओ</span></button>
+      <button id="labRun" class="btn btn-primary"><svg class="ico" aria-hidden="true"><use href="#i-flask"></use></svg> <span data-i18n="lab.run">टेस्ट चलाओ</span></button>
+      <button id="labCancel" class="btn" hidden><svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg> <span data-i18n="step2.stop">रोको</span></button>
+      <button id="labCsv" class="btn btn-sm"><svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg> CSV</button>
+    </div>
+    <div class="progress" style="margin-top:.7rem"><i id="labProgress"></i></div>
+    <p id="labStatus" class="status">पाँच फ़ॉन्ट × एक OCR = कुछ मिनट लग सकते हैं। <span class="en">Five fonts means five OCR passes — this can take a few minutes.</span></p>
+
+    <div id="labPreview" class="canvas-strip"></div>
+    <div id="labBars" class="bars"></div>
+    <div class="table-scroll" style="margin-top:.8rem">
+      <table>
+        <thead>
+          <tr><th>फ़ॉन्ट <span class="en">Font</span></th><th>CER</th><th>WER</th><th>सटीकता <span class="en">Accuracy</span></th><th>पढ़ा गया <span class="en">OCR output</span></th></tr>
+        </thead>
+        <tbody id="labBody"><tr><td colspan="5" class="empty">अभी कोई टेस्ट नहीं चला। <span class="en">No test run yet.</span></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="history" class="card pro-only" aria-labelledby="h-hist">
+    <header>
+      <span class="num" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+      <div>
+        <h2 id="h-hist" data-i18n="hist.title">पिछले दस्तावेज़</h2>
+        <p class="hint" style="margin:0" data-i18n="hist.hint">इस डिवाइस पर सुरक्षित, आख़िरी 20।</p>
+      </div>
+    </header>
+    <p class="hint" data-i18n="io.onDevice">सब कुछ इसी डिवाइस पर रहता है — कोई सर्वर नहीं, कोई खाता नहीं, कुछ भी अपलोड नहीं होता।</p>
+    <div id="histList"></div>
+    <div class="btn-row"><button id="histClear" class="btn btn-sm btn-danger" data-i18n="hist.clear">इतिहास मिटाओ</button></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="settings" class="card pro-only" aria-labelledby="h-set">
+    <header>
+      <span class="num" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-gear"></use></svg></span>
+      <div>
+        <h2 id="h-set" data-i18n="set.title">सेटिंग</h2>
+        <p class="hint" style="margin:0" data-i18n="set.hint">आपकी पसंद इसी डिवाइस पर याद रहती है।</p>
+      </div>
+    </header>
+    <div class="grid-3">
+      <div class="field">
+        <label for="setFontSize" data-i18n="set.size">अक्षर का आकार</label>
+        <input id="setFontSize" type="range" min="15" max="24" step="1" value="17">
+      </div>
+      <div class="field">
+        <label for="setTheme" data-i18n="set.theme">रंग</label>
+        <select id="setTheme">
+          <option value="light">रोशनी <span class="en">Light</span></option>
+          <option value="dark">अंधेरा <span class="en">Dark</span></option>
+          <option value="contrast">ज़्यादा साफ़ <span class="en">High contrast</span></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="setVoiceRate"><span data-i18n="set.voice">आवाज़ की रफ़्तार</span> <output id="voiceOut">0.9</output></label>
+        <input id="setVoiceRate" type="range" min="0.5" max="1.5" step="0.1" value="0.9">
+      </div>
+      <div class="field">
+        <label for="setLang" data-i18n="set.lang">इंटरफ़ेस की भाषा</label>
+        <select id="setLang"></select>
+      </div>
+      <div class="field">
+        <label for="setEditorFont" data-i18n="set.font">देवनागरी फ़ॉन्ट</label>
+        <select id="setEditorFont"></select>
+      </div>
+    </div>
+    <label class="pill"><input id="setAutoSave" type="checkbox" checked> <span data-i18n="set.autosave">खुद से बचाओ</span></label>
+    <div class="btn-row" style="margin-top:1rem">
+      <button id="resetAll" class="btn btn-sm btn-danger">सब कुछ रीसेट करो <span class="en">Reset everything</span></button>
+    </div>
+  </section>
+
+  <!-- ================= HELP ================= -->
+  <section id="help" class="card" aria-labelledby="h-help">
+    <header>
+      <span class="num" aria-hidden="true">?</span>
+      <div>
+        <h2 id="h-help" data-i18n="help.title">मदद</h2>
+        <p class="hint" style="margin:0" data-i18n="help.hint">क्या करता है, और क्यों।</p>
+      </div>
+    </header>
+
+    <details class="help" open>
+      <summary data-i18n="help.steps">तीन क़दम</summary>
+      <div>
+        <ol>
+          <li><b>फ़ोटो चुनो</b> — किताब का पन्ना सीधा रख कर, अच्छी रोशनी में फ़ोटो लो।</li>
+          <li><b>पढ़ो</b> — “पढ़ो” दबाओ। पहली बार भाषा-फ़ाइल डाउनलोड होगी।</li>
+          <li><b>सुधारो</b> — “शब्द जाँचो” दबाओ, ग़लत शब्दों के आगे सुझाव आएँगे; “सब सुधारो” एक झटके में लगा देता है। फिर .txt, .docx या PDF में सेव करो।</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="help">
+      <summary data-i18n="help.marwari">मारवाड़ी के बारे में — भाषा और मॉडल</summary>
+      <div>
+        <p><b>मारवाड़ी देवनागरी में लिखी जाती है</b>, इसलिए इसका काम देवनागरी (hin) OCR मॉडल से चलता है। Tesseract के 129 भाषा-मॉडल में राजस्थानी/मारवाड़ी का कोई मॉडल नहीं है; <code>mar</code> नाम का मॉडल <b>मराठी</b> है, मारवाड़ी नहीं — उसे मारवाड़ी समझ कर मत चुनो।</p>
+        <p>मारवाड़ी की अपनी ख़ास बातें जो यह ऐप संभालता है: <b>ळ</b> (बोलणाळो, अस्पताळ) जिसे OCR अक्सर ल/ड़ पढ़ता है, <b>ड़</b> और <b>ण</b> का न/ड से उलझना, और मात्राओं का आगे-पीछे होना (िक ↔ कि) — इन सबका बोनस सुझाव में जुड़ा है।</p>
+        <p>हिंदी और मारवाड़ी में शब्द बदल जाते हैं (मेरा → म्हारो, कहाँ → कठै, नहीं → कोनी), इसलिए शब्दकोश सिर्फ़ "सही/ग़लत" के लिए नहीं, बल्कि हिंदी से मारवाड़ी की दिशा दिखाने के लिए भी है — ऊपर "हिंदी → मारवाड़ी शब्द" देखो।</p>
+      </div>
+    </details>
+
+    <details class="help">
+      <summary data-i18n="help.algo">पाँच एल्गोरिदम क्या नापते हैं</summary>
+      <div>
+        <ul>
+          <li><b>Hamming</b> — सिर्फ़ बराबर लंबाई के शब्दों में कितने अक्षर अलग हैं। लंबाई अलग हो तो लागू नहीं।</li>
+          <li><b>LCS</b> — सबसे लंबा साझा क्रम; दूरी = कितने अक्षर जोड़ने/हटाने पड़ें।</li>
+          <li><b>Levenshtein</b> — जोड़ना, हटाना, बदलना — तीनों गिनता है।</li>
+          <li><b>Damerau</b> — Levenshtein + पास-पास के अक्षरों का उलटना (िक ↔ कि), OCR की आम ग़लती।</li>
+          <li><b>Jaro-Winkler</b> — 0 से 1 के बीच समानता; शुरुआत का हिस्सा मिलने पर ज़्यादा अंक।</li>
+        </ul>
+        <p>देवनागरी में एक अक्षर कई कोड-पॉइंट का होता है (क + ि = कि), इसलिए सारी दूरियाँ अक्षर-समूह (grapheme) पर नापी जाती हैं, न कि कच्चे कोड पर।</p>
+      </div>
+    </details>
+
+    <details class="help">
+      <summary data-i18n="help.keys">कीबोर्ड शॉर्टकट</summary>
+      <div>
+        <p><kbd>Ctrl</kbd> + <kbd>Enter</kbd> — पढ़ो · <kbd>Ctrl</kbd> + <kbd>S</kbd> — .txt सेव · <kbd>Ctrl</kbd> + <kbd>K</kbd> — शब्द जाँच · <kbd>Esc</kbd> — चल रहा काम रोको</p>
+      </div>
+    </details>
+
+    <details class="help">
+      <summary data-i18n="help.privacy">निजता और सीमाएँ</summary>
+      <div>
+        <p>तस्वीर और टेक्स्ट आपके ब्राउज़र से बाहर नहीं जाते। भाषा-मॉडल (Tesseract) एक बार CDN से आता है, बाक़ी सब स्थानीय है। पहचान में ग़लती हो सकती है — ख़ासकर धुँधली फ़ोटो, घुमावदार पन्ने और हाथ से लिखे टेक्स्ट में। ज़रूरी दस्तावेज़ हमेशा ख़ुद एक बार पढ़ लें।</p>
+      </div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <p>RJ OCR · राजस्थानी OCR + शब्दकोश + स्पेलिंग लैब · बिना सर्वर, बिना खाता।</p>
+  </footer>
+</main>
+
+<footer class="site-foot">
+  <p>&copy; 2027 RJ OCR. All rights reserved.</p>
+</footer>
+
+<div id="previewModal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-head">
+      <h3 id="previewTitle">—</h3>
+      <button id="previewClose" class="icon-btn" aria-label="बंद करो">✕</button>
+    </div>
+    <div id="previewBody" class="modal-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="printArea"><h1 id="printTitle">राजस्थानी OCR</h1><div id="printBody"></div></div>
+
+<script src="strings.js"></script>
+<script src="dictionary.js"></script>
+<script src="algorithms.js"></script>
+<script src="docx.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
